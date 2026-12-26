@@ -4,6 +4,8 @@
 
 BuildSignal is an interactive construction-intelligence dashboard built on **300 real building permits** from the City of Chicago and New York City open-data portals. It normalizes messy municipal records, scores every permit for potential relevance to building-system suppliers (HVAC, fire & life safety, electrical, controls, vertical transport, energy), and lets you explore, filter and bookmark opportunities.
 
+**[Live demo](https://avishkar-gaikwad.netlify.app/projects/buildsignal/)**
+
 > Portfolio demonstration project. Data is a point-in-time snapshot (permits issued 2–15 Oct 2026, extracted 17 Oct 2026), not a live feed. Opportunity scores indicate *potential relevance* only. They are not verified sales opportunities.
 
 ![Dashboard](docs/screenshots/dashboard-dark.png)
