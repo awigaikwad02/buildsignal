@@ -20,7 +20,7 @@ BuildSignal is an interactive construction-intelligence dashboard built on **300
 | **Opportunity scoring** | A documented, deterministic JavaScript function (`src/lib/scoring.ts`) built from four factors: category, building-system keywords, project scale and recency. The full rules are shown in the app under *Data & Scoring*. |
 | **Company directory** | 400+ businesses and institutions taken directly from the permit records (owners, contractors, architects, expediters), with their roles, permit counts, reported value and linked projects. |
 | **Saved projects** | Bookmark any permit. Bookmarks are kept in `localStorage`. |
-| **Theming & responsive layout** | Dark midnight theme with cyan/blue accents and a light theme (the choice is saved). The sidebar becomes a drawer on mobile, and the table becomes cards. |
+| **Theming & responsive layout** | Matte black theme with cyan/blue accents and a light theme (the choice is saved). The sidebar becomes a drawer on mobile, and the table becomes cards. |
 
 ## Screenshots
 

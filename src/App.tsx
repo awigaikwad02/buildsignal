@@ -72,7 +72,7 @@ export default function App() {
   const sidebar = (
     <div className="flex h-full flex-col">
       <a href={pageUrl('dashboard')} className="flex items-center gap-2.5 px-5 pt-6 pb-8">
-        <div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent-2 text-white shadow-lg shadow-cyan-500/20">
+        <div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent-2 text-white shadow-lg shadow-cyan-500/20 dark:shadow-none">
           <Radar size={19} strokeWidth={2.4} />
         </div>
         <div>

@@ -64,7 +64,7 @@ export default function ProjectDrawer({ p, ctx, onClose }: { p: ScoredPermit; ct
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={`Permit at ${p.address}`}>
-      <div className="fade absolute inset-0 bg-slate-950/55 backdrop-blur-[2px]" onClick={onClose} />
+      <div className="fade absolute inset-0 bg-black/60 backdrop-blur-[2px]" onClick={onClose} />
       <aside ref={panel} tabIndex={-1} className="slidein absolute inset-y-0 right-0 flex w-full max-w-2xl flex-col border-l border-line bg-bg shadow-2xl outline-none">
         <header className="flex items-start justify-between gap-4 border-b border-line bg-panel px-4 py-5 sm:px-6">
           <div className="min-w-0">

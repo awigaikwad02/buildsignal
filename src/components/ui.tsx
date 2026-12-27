@@ -5,7 +5,7 @@ import type { Score } from '../lib/types'
 const tierStyle: Record<Score['tier'], string> = {
   High: 'bg-cyan-500/15 text-cyan-900 ring-cyan-500/30 dark:text-cyan-300',
   Medium: 'bg-blue-500/12 text-blue-700 ring-blue-500/25 dark:text-blue-300',
-  Low: 'bg-slate-500/12 text-slate-600 ring-slate-500/25 dark:text-slate-300',
+  Low: 'bg-slate-500/12 text-slate-600 ring-slate-500/25 dark:bg-white/8 dark:text-neutral-300 dark:ring-white/15',
 }
 
 export function ScoreBadge({ score, compact = false }: { score: Score; compact?: boolean }) {

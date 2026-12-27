@@ -99,7 +99,7 @@ export default function Dashboard({ ctx }: { ctx: AppCtx }) {
               role="tab"
               aria-selected={city === c}
               onClick={() => setCity(c)}
-              className={`rounded-md px-3.5 py-1.5 font-medium transition ${city === c ? 'bg-accent text-white shadow-sm dark:text-slate-950' : 'text-ink-2 hover:text-ink'}`}
+              className={`rounded-md px-3.5 py-1.5 font-medium transition ${city === c ? 'bg-accent text-white shadow-sm dark:text-black' : 'text-ink-2 hover:text-ink'}`}
             >
               {c}
             </button>
