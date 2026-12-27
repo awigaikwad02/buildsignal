@@ -201,7 +201,7 @@ export default function Dashboard({ ctx }: { ctx: AppCtx }) {
             <ResponsiveContainer>
               <BarChart data={scoreDist} margin={{ left: -22, right: 4, bottom: -8 }} barCategoryGap="12%">
                 <CartesianGrid vertical={false} stroke="var(--grid)" />
-                <XAxis dataKey="lo" {...axis} />
+                <XAxis dataKey="lo" {...axis} interval={1} />
                 <YAxis {...axis} allowDecimals={false} />
                 <Tooltip
                   cursor={{ fill: 'var(--panel-2)' }}
