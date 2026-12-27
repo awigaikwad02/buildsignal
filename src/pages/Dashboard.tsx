@@ -188,8 +188,8 @@ export default function Dashboard({ ctx }: { ctx: AppCtx }) {
                   }
                 />
                 <BarStack stackId="a" radius={[4, 4, 0, 0]}>
-                  {city !== 'New York' && <Bar dataKey="Chicago" fill={CITY_COLOR.Chicago} maxBarSize={28} animationDuration={500} />}
-                  {city !== 'Chicago' && <Bar dataKey="New York" fill={CITY_COLOR['New York']} maxBarSize={28} animationDuration={500} />}
+                  {city !== 'New York' && <Bar dataKey="Chicago" fill={CITY_COLOR.Chicago} maxBarSize={28} isAnimationActive={false} />}
+                  {city !== 'Chicago' && <Bar dataKey="New York" fill={CITY_COLOR['New York']} maxBarSize={28} isAnimationActive={false} />}
                 </BarStack>
               </BarChart>
             </ResponsiveContainer>
@@ -209,7 +209,7 @@ export default function Dashboard({ ctx }: { ctx: AppCtx }) {
                     active && payload?.[0] ? <TipBox title={`Score ${payload[0].payload.range}`} rows={[{ label: 'Permits', value: payload[0].payload.count }]} /> : null
                   }
                 />
-                <Bar dataKey="count" radius={[4, 4, 0, 0]} animationDuration={500}>
+                <Bar dataKey="count" radius={[4, 4, 0, 0]} isAnimationActive={false}>
                   {scoreDist.map((d) => (
                     <Cell key={d.lo} fill={`color-mix(in oklab, var(--bar) ${Math.round(40 + (d.lo / 90) * 60)}%, var(--panel))`} />
                   ))}
@@ -267,7 +267,7 @@ export default function Dashboard({ ctx }: { ctx: AppCtx }) {
                     ) : null
                   }}
                 />
-                <Scatter data={geo} fill={CITY_COLOR[geoCity]} fillOpacity={0.75} stroke="var(--panel-2)" strokeWidth={1} animationDuration={500} onClick={(d) => ctx.open((d as unknown as ScoredPermit).id)} className="cursor-pointer" />
+                <Scatter data={geo} fill={CITY_COLOR[geoCity]} fillOpacity={0.75} stroke="var(--panel-2)" strokeWidth={1} isAnimationActive={false} onClick={(d) => ctx.open((d as unknown as ScoredPermit).id)} className="cursor-pointer" />
               </ScatterChart>
             </ResponsiveContainer>
           </div>
