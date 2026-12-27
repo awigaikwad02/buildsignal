@@ -79,7 +79,7 @@ export default function Explorer({ ctx }: { ctx: AppCtx }) {
     URL.revokeObjectURL(a.href)
   }
 
-  const select = 'w-full rounded-lg border border-line bg-panel px-3 py-2 text-sm text-ink outline-none focus:border-accent'
+  const field = 'w-full rounded-lg border border-line bg-panel px-3 py-2 text-sm text-ink outline-none focus:border-accent'
 
   return (
     <>
@@ -110,7 +110,7 @@ export default function Explorer({ ctx }: { ctx: AppCtx }) {
         </div>
         <div className={`mt-3 grid-cols-2 gap-3 md:grid-cols-3 lg:grid lg:grid-cols-6 ${showFilters ? 'grid' : 'hidden'}`}>
           <Field label="Category">
-            <select className={select} value={f.category} onChange={(e) => set({ category: e.target.value })}>
+            <select className={`select ${field}`} value={f.category} onChange={(e) => set({ category: e.target.value })}>
               <option value="">All categories</option>
               {categories.map((c) => (
                 <option key={c}>{c}</option>
@@ -118,23 +118,23 @@ export default function Explorer({ ctx }: { ctx: AppCtx }) {
             </select>
           </Field>
           <Field label="Location">
-            <select className={select} value={f.area} onChange={(e) => set({ area: e.target.value })}>
+            <select className={`select ${field}`} value={f.area} onChange={(e) => set({ area: e.target.value })}>
               <option value="">All locations</option>
-              <option value="Chicago">Chicago — all areas</option>
-              <option value="New York">New York — all boroughs</option>
+              <option value="Chicago">Chicago, all areas</option>
+              <option value="New York">New York, all boroughs</option>
               {areas.map((a) => (
                 <option key={a}>{a}</option>
               ))}
             </select>
           </Field>
           <Field label="Issued from">
-            <input type="date" className={select} min={MIN_DATE} max={MAX_DATE} value={f.from} onChange={(e) => set({ from: e.target.value })} />
+            <input type="date" className={field} min={MIN_DATE} max={MAX_DATE} value={f.from} onChange={(e) => set({ from: e.target.value })} />
           </Field>
           <Field label="Issued to">
-            <input type="date" className={select} min={MIN_DATE} max={MAX_DATE} value={f.to} onChange={(e) => set({ to: e.target.value })} />
+            <input type="date" className={field} min={MIN_DATE} max={MAX_DATE} value={f.to} onChange={(e) => set({ to: e.target.value })} />
           </Field>
           <Field label="Score tier">
-            <select className={select} value={f.tier} onChange={(e) => set({ tier: e.target.value })}>
+            <select className={`select ${field}`} value={f.tier} onChange={(e) => set({ tier: e.target.value })}>
               <option value="">All tiers</option>
               <option>High</option>
               <option>Medium</option>
@@ -174,9 +174,9 @@ export default function Explorer({ ctx }: { ctx: AppCtx }) {
                   <tr>
                     <Th k="address" sort={sort} onSort={toggleSort}>Project / permit</Th>
                     <Th k="area" sort={sort} onSort={toggleSort}>Location</Th>
-                    <Th k="category" sort={sort} onSort={toggleSort}>Type</Th>
+                    <Th k="category" sort={sort} onSort={toggleSort} className="hidden lg:table-cell">Type</Th>
                     <Th k="issuedDate" sort={sort} onSort={toggleSort}>Issued · status</Th>
-                    <th className="px-4 py-3">Companies</th>
+                    <th className="hidden px-3 py-3 min-[1440px]:table-cell">Companies</th>
                     <Th k="reportedCost" sort={sort} onSort={toggleSort} right>Value</Th>
                     <Th k="score" sort={sort} onSort={toggleSort}>Score</Th>
                     <th className="w-10" />
@@ -185,38 +185,38 @@ export default function Explorer({ ctx }: { ctx: AppCtx }) {
                 <tbody className="divide-y divide-line">
                   {view.map((p) => (
                     <tr key={p.id} onClick={() => ctx.open(p.id)} className="cursor-pointer transition hover:bg-panel-2/70">
-                      <td className="max-w-[260px] px-4 py-3">
-                        <div className="font-medium">{p.address}</div>
+                      <td className="w-full max-w-0 py-3 pr-3 pl-4">
+                        <div className="truncate font-medium">{p.address}</div>
                         <div className="truncate text-xs text-ink-3" title={p.description}>
                           <span className="font-mono">#{p.permitNumber}</span> · {p.description}
                         </div>
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td className="px-3 py-3 whitespace-nowrap">
                         <div>{p.area}</div>
                         <div className="text-xs text-ink-3">{p.city}</div>
                       </td>
-                      <td className="px-4 py-3">
-                        <Chip>{p.category}</Chip>
+                      <td className="hidden px-3 py-3 text-[13px] whitespace-nowrap text-ink-2 lg:table-cell">
+                        {p.category}
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td className="px-3 py-3 whitespace-nowrap">
                         <div className="text-ink-2">{fmtDate(p.issuedDate)}</div>
                         <span className="inline-flex items-center gap-1.5 text-xs text-ink-3">
                           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                           {p.status}
                         </span>
                       </td>
-                      <td className="max-w-[170px] px-4 py-3 text-xs text-ink-2">
+                      <td className="hidden max-w-[180px] min-w-[150px] px-3 py-3 text-xs text-ink-2 min-[1440px]:table-cell">
                         {p.companies.length ? (
                           <>
                             <div className="truncate">{p.companies[0].name}</div>
                             {p.companies.length > 1 && <div className="text-ink-3">+{p.companies.length - 1} more</div>}
                           </>
                         ) : (
-                          <span className="text-ink-3">—</span>
+                          <span className="text-ink-3">None listed</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-xs whitespace-nowrap tabular-nums">{p.reportedCost ? formatUsd(p.reportedCost) : '—'}</td>
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td className="px-3 py-3 text-right whitespace-nowrap tabular-nums">{p.reportedCost ? formatUsd(p.reportedCost) : '-'}</td>
+                      <td className="px-3 py-3 whitespace-nowrap">
                         <ScoreBadge score={p.score} />
                       </td>
                       <td className="pr-3">
@@ -279,13 +279,13 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   )
 }
 
-function Th({ k, sort, onSort, children, right }: { k: SortKey; sort: { key: SortKey; dir: 1 | -1 }; onSort: (k: SortKey) => void; children: React.ReactNode; right?: boolean }) {
+function Th({ k, sort, onSort, children, right, className = '' }: { k: SortKey; sort: { key: SortKey; dir: 1 | -1 }; onSort: (k: SortKey) => void; children: React.ReactNode; right?: boolean; className?: string }) {
   const active = sort.key === k
   return (
-    <th className={`px-4 py-3 whitespace-nowrap ${right ? 'text-right' : ''}`} aria-sort={active ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
-      <button onClick={() => onSort(k)} className={`inline-flex items-center gap-1 uppercase transition hover:text-ink ${active ? 'text-ink' : ''}`}>
+    <th className={`px-3 py-3 whitespace-nowrap first:pl-4 ${right ? 'text-right' : ''} ${className}`} aria-sort={active ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
+      <button onClick={() => onSort(k)} className={`relative uppercase transition hover:text-ink ${active ? 'text-ink' : ''}`}>
         {children}
-        {active ? sort.dir === 1 ? <ArrowUp size={12} /> : <ArrowDown size={12} /> : <span className="w-3" />}
+        {active && <span className="absolute top-1/2 left-full ml-1 -translate-y-1/2">{sort.dir === 1 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}</span>}
       </button>
     </th>
   )

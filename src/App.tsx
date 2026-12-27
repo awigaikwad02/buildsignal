@@ -104,10 +104,7 @@ export default function App() {
       <div className="mt-auto space-y-3 p-4">
         <div className="rounded-xl border border-line bg-panel-2 p-3.5 text-xs leading-relaxed text-ink-3">
           <div className="mb-1 flex items-center gap-1.5 font-semibold text-ink-2">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-            </span>
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
             Public data snapshot
           </div>
           {permits.length} permits from Chicago &amp; NYC open data, extracted {meta.extractedOn}. Not a live feed.
@@ -130,10 +127,10 @@ export default function App() {
 
   return (
     <div className="glow min-h-screen">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-panel/80 backdrop-blur-xl lg:block">{sidebar}</aside>
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-panel xl:block">{sidebar}</aside>
 
       {/* mobile header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-panel/85 px-4 py-3 backdrop-blur-xl lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-panel/85 px-4 py-3 backdrop-blur-xl sm:px-6 lg:px-10 xl:hidden">
         <a href={pageUrl('dashboard')} className="flex items-center gap-2 font-semibold">
           <div className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-accent to-accent-2 text-white">
             <Radar size={17} />
@@ -145,7 +142,7 @@ export default function App() {
         </button>
       </header>
       {menu && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 xl:hidden">
           <div className="fade absolute inset-0 bg-black/50" onClick={() => setMenu(false)} />
           <div className="absolute inset-y-0 left-0 w-72 border-r border-line bg-panel">
             <button onClick={() => setMenu(false)} className="absolute top-5 right-4 rounded-lg p-1.5 text-ink-3 hover:bg-panel-2" aria-label="Close menu">
@@ -156,7 +153,7 @@ export default function App() {
         </div>
       )}
 
-      <main className="px-4 py-6 sm:px-6 lg:ml-64 lg:px-10 lg:py-9">
+      <main className="px-4 py-6 sm:px-6 lg:px-10 lg:py-9 xl:ml-64">
         <div key={route.page} className="rise mx-auto max-w-[1400px]">
           {route.page === 'dashboard' && <Dashboard ctx={ctx} />}
           {route.page === 'explorer' && <Explorer ctx={ctx} />}

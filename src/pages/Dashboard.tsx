@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import {
   Bar,
   BarChart,
+  BarStack,
   CartesianGrid,
   Cell,
   ResponsiveContainer,
@@ -18,7 +19,7 @@ import { companies, companyKey, permits, referenceDate } from '../lib/data'
 import { fmtDate, pageUrl } from '../lib/hooks'
 import { SYSTEM_KEYWORDS, formatUsd } from '../lib/scoring'
 import type { ScoredPermit } from '../lib/types'
-import { CITY_COLOR, ChartCard, Legend, TipBox, axis } from '../components/charts'
+import { BarList, CITY_COLOR, ChartCard, Legend, TipBox, axis } from '../components/charts'
 import { Chip, PageHeader, ScoreBadge } from '../components/ui'
 
 type CityFilter = 'All' | 'Chicago' | 'New York'
@@ -107,105 +108,71 @@ export default function Dashboard({ ctx }: { ctx: AppCtx }) {
       </PageHeader>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-4">
-        <Kpi icon={<FileStack size={17} />} label="Permit records" value={rows.length.toLocaleString()} sub={`Snapshot to ${fmtDate(referenceDate)}`} />
-        <Kpi icon={<CircleDollarSign size={17} />} label="Reported job value" value={formatUsd(kpis.value)} sub="Sum of reported costs" />
-        <Kpi icon={<Target size={17} />} label="High-relevance" value={kpis.high.toString()} sub={`${Math.round((kpis.high / Math.max(1, rows.length)) * 100)}% of records score ≥ 60`} />
-        <Kpi icon={<Building2 size={17} />} label="Companies named" value={kpis.cos.toString()} sub={city === 'All' ? 'Unique businesses on records' : `of ${companies.length} in full directory`} />
-        <Kpi icon={<Gauge size={17} />} label="Avg. opportunity score" value={kpis.avg.toString()} sub="Potential relevance, 0–100" className="col-span-2 lg:col-span-1" />
+        <Kpi icon={<FileStack size={16} />} label="Permit records" value={rows.length.toLocaleString()} sub={`To ${fmtDate(referenceDate)}`} />
+        <Kpi icon={<CircleDollarSign size={16} />} label="Reported value" value={formatUsd(kpis.value)} sub="Sum of job costs" />
+        <Kpi icon={<Target size={16} />} label="High relevance" value={kpis.high.toString()} sub={`${Math.round((kpis.high / Math.max(1, rows.length)) * 100)}% score 60 or more`} />
+        <Kpi icon={<Building2 size={16} />} label="Companies" value={kpis.cos.toString()} sub={city === 'All' ? 'Named on permits' : `Of ${companies.length} in directory`} />
+        <Kpi icon={<Gauge size={16} />} label="Average score" value={kpis.avg.toString()} sub="Out of 100" className="col-span-2 lg:col-span-1" />
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <ChartCard
-          className="xl:col-span-2"
+          className="lg:col-span-2"
           title="Activity by area"
-          subtitle="Top 10 community areas / boroughs by permit count"
-          right={showCityLegend && <Legend items={[{ label: 'Chicago', color: CITY_COLOR.Chicago }, { label: 'New York', color: CITY_COLOR['New York'] }]} />}
+          subtitle="Top 10 community areas and boroughs by permit count"
+          right={showCityLegend && <CityLegend />}
         >
-          <div className="h-72">
-            <ResponsiveContainer>
-              <BarChart data={byArea} margin={{ left: -18, right: 4, top: 4 }} barCategoryGap="24%">
-                <CartesianGrid vertical={false} stroke="var(--grid)" />
-                <XAxis dataKey="area" {...axis} interval={0} angle={-30} textAnchor="end" height={64} />
-                <YAxis {...axis} allowDecimals={false} />
-                <Tooltip
-                  cursor={{ fill: 'var(--panel-2)' }}
-                  content={({ active, payload }) =>
-                    active && payload?.[0] ? (
-                      <TipBox
-                        title={`${payload[0].payload.area}, ${payload[0].payload.city}`}
-                        rows={[
-                          { label: 'Permits', value: payload[0].payload.count, color: CITY_COLOR[payload[0].payload.city] },
-                          { label: 'Reported value', value: formatUsd(payload[0].payload.value) },
-                        ]}
-                      />
-                    ) : null
-                  }
+          <BarList
+            rows={byArea.map((d) => ({
+              label: d.area,
+              count: d.count,
+              color: CITY_COLOR[d.city],
+              tip: (
+                <TipBox
+                  title={`${d.area}, ${d.city}`}
+                  rows={[
+                    { label: 'Permits', value: d.count, color: CITY_COLOR[d.city] },
+                    { label: 'Reported value', value: formatUsd(d.value) },
+                  ]}
                 />
-                <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={38}>
-                  {byArea.map((d) => (
-                    <Cell key={d.city + d.area} fill={CITY_COLOR[d.city]} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+              ),
+            }))}
+          />
         </ChartCard>
 
-        <ChartCard title="Building-system demand" subtitle="Permits whose description mentions each system family">
-          <div className="space-y-3">
-            {systems.map((s) => (
-              <div key={s.system}>
-                <div className="mb-1 flex justify-between text-xs">
-                  <span className="text-ink-2">{s.system}</span>
-                  <span className="font-mono text-ink tabular-nums">{s.count}</span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-panel-2">
-                  <div
-                    className="h-full rounded-full bg-[var(--bar)] transition-[width] duration-700"
-                    style={{ width: `${(s.count / Math.max(1, systems[0].count)) * 100}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
+        <ChartCard title="Building-system demand" subtitle="Permits that mention each system">
+          <BarList rows={systems.map((x) => ({ label: x.system, count: x.count }))} />
         </ChartCard>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
-        <ChartCard title="Construction categories" subtitle="Permit count · hover for average score">
-          <div className="h-80">
-            <ResponsiveContainer>
-              <BarChart data={byCategory} layout="vertical" margin={{ left: 0, right: 16 }} barCategoryGap="22%">
-                <XAxis type="number" hide />
-                <YAxis type="category" dataKey="category" {...axis} width={150} />
-                <Tooltip
-                  cursor={{ fill: 'var(--panel-2)' }}
-                  content={({ active, payload }) =>
-                    active && payload?.[0] ? (
-                      <TipBox
-                        title={payload[0].payload.category}
-                        rows={[
-                          { label: 'Permits', value: payload[0].payload.count },
-                          { label: 'Avg. score', value: payload[0].payload.avg },
-                        ]}
-                      />
-                    ) : null
-                  }
+      <div className="mt-4 grid gap-4 lg:grid-cols-11">
+        <ChartCard className="lg:col-span-4" title="Construction categories" subtitle="Permits by type of work">
+          <BarList
+            rows={byCategory.map((d) => ({
+              label: d.category,
+              count: d.count,
+              tip: (
+                <TipBox
+                  title={d.category}
+                  rows={[
+                    { label: 'Permits', value: d.count },
+                    { label: 'Avg. score', value: d.avg },
+                  ]}
                 />
-                <Bar dataKey="count" fill="var(--bar)" radius={[0, 4, 4, 0]} maxBarSize={16} label={{ position: 'right', fill: 'var(--ink-2)', fontSize: 11 }} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+              ),
+            }))}
+          />
         </ChartCard>
 
         <ChartCard
+          className="lg:col-span-4"
           title="Recent activity"
-          subtitle={city === 'Chicago' ? 'Permits issued per day' : 'Permits issued per day. The New York sample covers Oct 15 only.'}
-          right={showCityLegend && <Legend items={[{ label: 'Chicago', color: CITY_COLOR.Chicago }, { label: 'New York', color: CITY_COLOR['New York'] }]} />}
+          subtitle={city === 'Chicago' ? 'Permits issued per day' : 'Permits per day. New York is Oct 15 only.'}
+          right={showCityLegend && <CityLegend />}
         >
           <div className="h-80">
             <ResponsiveContainer>
-              <BarChart data={daily} margin={{ left: -22, right: 4 }}>
+              <BarChart data={daily} margin={{ left: -22, right: 4, bottom: -8 }}>
                 <CartesianGrid vertical={false} stroke="var(--grid)" />
                 <XAxis dataKey="date" {...axis} tickFormatter={(d: string) => d.slice(5).replace('-', '/')} />
                 <YAxis {...axis} allowDecimals={false} />
@@ -220,17 +187,19 @@ export default function Dashboard({ ctx }: { ctx: AppCtx }) {
                     ) : null
                   }
                 />
-                {city !== 'New York' && <Bar dataKey="Chicago" stackId="a" fill={CITY_COLOR.Chicago} stroke="var(--panel)" strokeWidth={1} maxBarSize={28} />}
-                {city !== 'Chicago' && <Bar dataKey="New York" stackId="a" fill={CITY_COLOR['New York']} stroke="var(--panel)" strokeWidth={1} radius={[4, 4, 0, 0]} maxBarSize={28} />}
+                <BarStack stackId="a" radius={[4, 4, 0, 0]}>
+                  {city !== 'New York' && <Bar dataKey="Chicago" fill={CITY_COLOR.Chicago} maxBarSize={28} animationDuration={500} />}
+                  {city !== 'Chicago' && <Bar dataKey="New York" fill={CITY_COLOR['New York']} maxBarSize={28} animationDuration={500} />}
+                </BarStack>
               </BarChart>
             </ResponsiveContainer>
           </div>
         </ChartCard>
 
-        <ChartCard title="Opportunity score distribution" subtitle="Records per 10-point band">
+        <ChartCard className="lg:col-span-3" title="Score distribution" subtitle="Records per 10-point band">
           <div className="h-80">
             <ResponsiveContainer>
-              <BarChart data={scoreDist} margin={{ left: -22, right: 4 }} barCategoryGap="12%">
+              <BarChart data={scoreDist} margin={{ left: -22, right: 4, bottom: -8 }} barCategoryGap="12%">
                 <CartesianGrid vertical={false} stroke="var(--grid)" />
                 <XAxis dataKey="lo" {...axis} />
                 <YAxis {...axis} allowDecimals={false} />
@@ -240,9 +209,9 @@ export default function Dashboard({ ctx }: { ctx: AppCtx }) {
                     active && payload?.[0] ? <TipBox title={`Score ${payload[0].payload.range}`} rows={[{ label: 'Permits', value: payload[0].payload.count }]} /> : null
                   }
                 />
-                <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+                <Bar dataKey="count" radius={[4, 4, 0, 0]} animationDuration={500}>
                   {scoreDist.map((d) => (
-                    <Cell key={d.lo} fill="var(--bar)" fillOpacity={0.25 + (d.lo / 90) * 0.75} />
+                    <Cell key={d.lo} fill={`color-mix(in oklab, var(--bar) ${Math.round(40 + (d.lo / 90) * 60)}%, var(--panel))`} />
                   ))}
                 </Bar>
               </BarChart>
@@ -251,9 +220,9 @@ export default function Dashboard({ ctx }: { ctx: AppCtx }) {
         </ChartCard>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-5">
+      <div className="mt-4 grid gap-4 lg:grid-cols-5">
         <ChartCard
-          className="xl:col-span-3"
+          className="lg:col-span-3"
           title="Top opportunities"
           subtitle="Highest potential relevance to building-system suppliers"
           right={
@@ -270,9 +239,9 @@ export default function Dashboard({ ctx }: { ctx: AppCtx }) {
         </ChartCard>
 
         <ChartCard
-          className="flex flex-col xl:col-span-2"
+          className="lg:col-span-2"
           title="Permit geography"
-          subtitle="Each dot is a permit · size = score · click to open"
+          subtitle="Bigger dots score higher. Click one to open it."
           right={
             <div className="flex shrink-0 rounded-md border border-line p-0.5 text-xs">
               {(['Chicago', 'New York'] as const).map((c) => (
@@ -288,7 +257,7 @@ export default function Dashboard({ ctx }: { ctx: AppCtx }) {
               <ScatterChart margin={{ top: 12, right: 12, bottom: 12, left: 12 }}>
                 <XAxis type="number" dataKey="x" domain={['dataMin', 'dataMax']} hide />
                 <YAxis type="number" dataKey="y" domain={['dataMin', 'dataMax']} hide />
-                <ZAxis type="number" dataKey="z" range={[30, 260]} />
+                <ZAxis type="number" dataKey="z" range={[16, 110]} />
                 <Tooltip
                   cursor={false}
                   content={({ active, payload }) => {
@@ -298,7 +267,7 @@ export default function Dashboard({ ctx }: { ctx: AppCtx }) {
                     ) : null
                   }}
                 />
-                <Scatter data={geo} fill={CITY_COLOR[geoCity]} fillOpacity={0.6} stroke="var(--panel)" strokeWidth={1.5} onClick={(d) => ctx.open((d as unknown as ScoredPermit).id)} className="cursor-pointer" />
+                <Scatter data={geo} fill={CITY_COLOR[geoCity]} fillOpacity={0.75} stroke="var(--panel-2)" strokeWidth={1} animationDuration={500} onClick={(d) => ctx.open((d as unknown as ScoredPermit).id)} className="cursor-pointer" />
               </ScatterChart>
             </ResponsiveContainer>
           </div>
@@ -306,63 +275,64 @@ export default function Dashboard({ ctx }: { ctx: AppCtx }) {
       </div>
 
       <ChartCard className="mt-4" title="Latest permits" subtitle="Most recently issued records in the snapshot">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {recent.map((p) => (
-            <button key={p.id} onClick={() => ctx.open(p.id)} className="group rounded-xl border border-line bg-panel-2/50 p-4 text-left transition hover:-translate-y-0.5 hover:border-accent/50">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="truncate font-medium group-hover:text-accent">{p.address}</div>
-                  <div className="text-xs text-ink-3">
-                    {p.area}, {p.city} · {fmtDate(p.issuedDate)}
-                  </div>
-                </div>
+            <button
+              key={p.id}
+              onClick={() => ctx.open(p.id)}
+              className="group flex h-full flex-col rounded-xl border border-line bg-panel-2/50 p-4 text-left transition hover:-translate-y-0.5 hover:border-accent/50"
+            >
+              <span className="flex w-full items-center justify-between gap-2">
+                <span className="truncate text-sm font-medium group-hover:text-accent">{p.address}</span>
                 <ScoreBadge score={p.score} compact />
-              </div>
-              <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-ink-2">{p.description}</p>
-              <Chip className="mt-3">{p.category}</Chip>
+              </span>
+              <span className="mt-1 text-xs text-ink-3">
+                {p.area}, {p.city} · {fmtDate(p.issuedDate)}
+              </span>
+              <span className="mt-2.5 mb-3 line-clamp-2 text-xs leading-relaxed text-ink-2">{p.description}</span>
+              <Chip className="mt-auto self-start">{p.category}</Chip>
             </button>
           ))}
         </div>
       </ChartCard>
 
       <p className="mt-6 text-center text-xs text-ink-3">
-        Scores indicate <em>potential relevance</em> based on documented rules — they are not verified sales opportunities.{' '}
+        Scores indicate <em>potential relevance</em> based on documented rules. They are not verified sales opportunities.{' '}
         <a href={pageUrl('method')} className="text-accent hover:underline">How scoring works →</a>
       </p>
     </>
   )
 }
 
+function CityLegend() {
+  return <Legend items={[{ label: 'Chicago', color: CITY_COLOR.Chicago }, { label: 'New York', color: CITY_COLOR['New York'] }]} />
+}
+
 function Kpi({ icon, label, value, sub, className = '' }: { icon: React.ReactNode; label: string; value: string; sub: string; className?: string }) {
   return (
-    <div className={`card relative overflow-hidden p-4 sm:p-5 ${className}`}>
-      <div className="flex items-center gap-2 text-xs font-medium text-ink-3">
-        <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent/10 text-accent">{icon}</span>
+    <div className={`card p-4 sm:p-5 ${className}`}>
+      <div className="flex items-center justify-between gap-2 text-xs font-medium whitespace-nowrap text-ink-2">
         {label}
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-accent/10 text-accent">{icon}</span>
       </div>
-      <div className="mt-3 font-mono text-2xl font-semibold tracking-tight tabular-nums sm:text-[28px]">{value}</div>
-      <div className="mt-1 text-xs text-ink-3">{sub}</div>
+      <div className="mt-2.5 text-[28px] leading-none font-semibold tracking-tight tabular-nums">{value}</div>
+      <div className="mt-2 text-xs text-ink-3">{sub}</div>
     </div>
   )
 }
 
-export function ProjectRow({ p, rank, onClick }: { p: ScoredPermit; rank?: number; onClick: () => void }) {
+function ProjectRow({ p, rank, onClick }: { p: ScoredPermit; rank: number; onClick: () => void }) {
   return (
     <li>
       <button onClick={onClick} className="group flex w-full items-center gap-3 rounded-lg px-2 py-3 text-left transition hover:bg-panel-2">
-        {rank && <span className="w-5 font-mono text-xs text-ink-3">{String(rank).padStart(2, '0')}</span>}
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-medium group-hover:text-accent">{p.address}</div>
-          <div className="truncate text-xs text-ink-3">
+        <span className="w-4 shrink-0 text-xs text-ink-3 tabular-nums">{rank}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium group-hover:text-accent">{p.address}</span>
+          <span className="block text-xs text-ink-3 sm:truncate">
             {p.category} · {p.area}, {p.city}
-            {p.reportedCost ? ` · ${formatUsd(p.reportedCost)}` : ''}
-          </div>
-        </div>
-        <div className="hidden w-28 sm:block">
-          <div className="h-1.5 overflow-hidden rounded-full bg-line">
-            <div className="h-full rounded-full bg-gradient-to-r from-accent-2 to-accent" style={{ width: `${p.score.total}%` }} />
-          </div>
-        </div>
+          </span>
+        </span>
+        <span className="shrink-0 text-xs text-ink-2 tabular-nums">{p.reportedCost ? formatUsd(p.reportedCost) : ''}</span>
         <ScoreBadge score={p.score} compact />
       </button>
     </li>

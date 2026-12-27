@@ -22,7 +22,7 @@ export default function Companies({ ctx }: { ctx: AppCtx }) {
     <>
       <PageHeader eyebrow="Company directory" title="Who is building">
         <p className="max-w-md text-sm text-ink-3">
-          Derived only from business names listed on the permit records — no scraped or enriched contact data.
+          Derived only from business names listed on the permit records. No scraped or enriched contact data.
         </p>
       </PageHeader>
 
@@ -36,7 +36,7 @@ export default function Companies({ ctx }: { ctx: AppCtx }) {
             className="w-full rounded-lg border border-line bg-panel-2 py-2.5 pr-3 pl-9 text-sm outline-none placeholder:text-ink-3 focus:border-accent"
           />
         </label>
-        <select value={role} onChange={(e) => setRole(e.target.value)} className="rounded-lg border border-line bg-panel px-3 py-2.5 text-sm outline-none focus:border-accent">
+        <select value={role} onChange={(e) => setRole(e.target.value)} className="select rounded-lg border border-line bg-panel px-3 py-2.5 text-sm outline-none focus:border-accent">
           <option value="">All roles</option>
           {ROLES.map((r) => (
             <option key={r}>{r}</option>
@@ -54,20 +54,20 @@ export default function Companies({ ctx }: { ctx: AppCtx }) {
             const isOpen = open === c.name
             return (
               <div key={c.name} className={`card overflow-hidden transition ${isOpen ? 'border-accent/50' : ''}`}>
-                <button onClick={() => setOpen(isOpen ? null : c.name)} className="flex w-full items-center gap-4 p-4 text-left">
-                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-accent/20 to-accent-2/20 font-semibold text-accent">
+                <button onClick={() => setOpen(isOpen ? null : c.name)} className="flex w-full items-center gap-3.5 p-4 text-left">
+                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent/10 text-sm font-semibold text-accent">
                     {c.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate font-medium">{c.name}</div>
+                    <div title={c.name} className={`text-sm font-medium ${isOpen ? '' : 'truncate'}`}>{c.name}</div>
                     <div className="truncate text-xs text-ink-3">{c.roles.join(' · ')}</div>
                   </div>
-                  <div className="hidden text-right sm:block">
-                    <div className="font-mono text-sm tabular-nums">{c.projects.length}</div>
+                  <div className="hidden w-11 shrink-0 text-right sm:block">
+                    <div className="text-sm font-medium tabular-nums">{c.projects.length}</div>
                     <div className="text-[11px] text-ink-3">permit{c.projects.length > 1 ? 's' : ''}</div>
                   </div>
-                  <div className="hidden text-right sm:block">
-                    <div className="font-mono text-sm tabular-nums">{c.totalValue ? formatUsd(c.totalValue) : '—'}</div>
+                  <div className="hidden w-14 shrink-0 text-right sm:block">
+                    <div className="text-sm font-medium tabular-nums">{c.totalValue ? formatUsd(c.totalValue) : '-'}</div>
                     <div className="text-[11px] text-ink-3">reported</div>
                   </div>
                   <ChevronDown size={17} className={`shrink-0 text-ink-3 transition ${isOpen ? 'rotate-180' : ''}`} />

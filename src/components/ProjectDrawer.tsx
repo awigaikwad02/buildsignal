@@ -16,11 +16,11 @@ const RELEVANCE: Record<string, string> = {
 }
 
 const CATEGORY_RELEVANCE: Record<string, string> = {
-  'New Construction': 'New buildings need complete building-system packages — the earliest point to be specified.',
+  'New Construction': 'New buildings need complete building-system packages, and this is the earliest point to be specified.',
   'Renovation & Alteration': 'Interior and system upgrades often trigger replacement of HVAC, lighting, fire and controls equipment.',
   'Elevator & Vertical Transport': 'Direct demand for vertical-transport equipment, installation and maintenance contracts.',
-  'Mechanical / HVAC': 'Direct mechanical scope — equipment supply, controls integration and service agreements.',
-  'Fire Protection': 'Direct life-safety scope — sprinklers, alarms, monitoring and inspection.',
+  'Mechanical / HVAC': 'Direct mechanical scope: equipment supply, controls integration and service agreements.',
+  'Fire Protection': 'Direct life-safety scope: sprinklers, alarms, monitoring and inspection.',
   'Solar & Energy': 'Energy projects can pull through storage, metering and electrical upgrades.',
 }
 
@@ -110,7 +110,7 @@ export default function ProjectDrawer({ p, ctx, onClose }: { p: ScoredPermit; ct
                 <div key={f.key}>
                   <div className="mb-1.5 flex justify-between text-xs">
                     <span className="font-medium text-ink-2">{f.label}</span>
-                    <span className="font-mono text-ink tabular-nums">
+                    <span className="font-medium text-ink tabular-nums">
                       {f.points}
                       <span className="text-ink-3">/{f.max}</span>
                     </span>

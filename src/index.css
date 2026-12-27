@@ -56,6 +56,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Native dropdown with one consistent arrow in every browser. */
+.select {
+  appearance: none;
+  padding-right: 2rem;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%237c8aa1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+}
+
 .card {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -79,6 +89,9 @@ body {
 .slidein { animation: slidein .32s cubic-bezier(.2, .8, .2, 1) both }
 @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
 .fade { animation: fade .25s ease both }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important }
+}
 
 .recharts-wrapper *:focus { outline: none }
 ::-webkit-scrollbar { width: 10px; height: 10px }

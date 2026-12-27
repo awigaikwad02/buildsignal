@@ -11,7 +11,7 @@ const tierStyle: Record<Score['tier'], string> = {
 export function ScoreBadge({ score, compact = false }: { score: Score; compact?: boolean }) {
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset tabular-nums ${tierStyle[score.tier]}`}>
-      <span className="font-mono">{score.total}</span>
+      <span>{score.total}</span>
       {!compact && <span className="font-medium opacity-80">{score.tier}</span>}
     </span>
   )
@@ -53,7 +53,7 @@ export function ScoreRing({ value, size = 96 }: { value: number; size?: number }
         transform={`rotate(-90 ${size / 2} ${size / 2})`}
         style={{ transition: 'stroke-dashoffset .8s cubic-bezier(.2,.7,.2,1)' }}
       />
-      <text x="50%" y="48%" textAnchor="middle" dominantBaseline="middle" className="fill-ink font-mono" fontSize={size * 0.28} fontWeight={600}>
+      <text x="50%" y="48%" textAnchor="middle" dominantBaseline="middle" className="fill-ink tabular-nums" fontSize={size * 0.28} fontWeight={600}>
         {value}
       </text>
       <text x="50%" y="70%" textAnchor="middle" className="fill-ink-3" fontSize={size * 0.11}>

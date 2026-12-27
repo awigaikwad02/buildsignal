@@ -22,7 +22,7 @@ export default function Method() {
           <p className="text-sm leading-relaxed text-ink-2">
             BuildSignal uses <strong className="text-ink">{permits.length} real building-permit records</strong> issued up to {fmtDate(referenceDate)}, extracted
             on {meta.extractedOn} from official municipal open-data portals and bundled as a static JSON file. It is a point-in-time snapshot for
-            demonstration — not a live feed, and not a complete view of construction activity in either city.
+            demonstration, not a live feed and not a complete view of construction activity in either city.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {meta.sources.map((s) => (
@@ -38,14 +38,14 @@ export default function Method() {
           <h3 className="mt-8 mb-4 flex items-center gap-2 font-semibold">
             <Workflow size={17} className="text-accent" /> Pipeline
           </h3>
-          <ol className="grid gap-3 sm:grid-cols-4">
+          <ol className="grid gap-3 sm:grid-cols-2">
             {STEPS.map((s, i) => (
               <li key={s.title} className="relative rounded-xl border border-line p-4">
                 <div className="mb-3 flex items-center gap-2">
                   <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent/10 text-accent">
                     <s.icon size={15} />
                   </span>
-                  <span className="font-mono text-xs text-ink-3">0{i + 1}</span>
+                  <span className="text-xs text-ink-3">Step {i + 1}</span>
                 </div>
                 <div className="text-sm font-medium">{s.title}</div>
                 <p className="mt-1 text-xs leading-relaxed text-ink-3">{s.text}</p>
@@ -56,22 +56,22 @@ export default function Method() {
 
         <section className="card p-6">
           <h2 className="mb-3 font-semibold">Important limitations</h2>
-          <ul className="space-y-3 text-sm leading-relaxed text-ink-2">
-            <li>• Scores indicate <strong className="text-ink">potential relevance</strong>, not verified sales opportunities, budgets or buying intent.</li>
+          <ul className="list-disc space-y-3 pl-4 text-sm leading-relaxed text-ink-2 marker:text-accent">
+            <li>Scores indicate <strong className="text-ink">potential relevance</strong>, not verified sales opportunities, budgets or buying intent.</li>
             <li>
-              • <strong className="text-ink">The two city samples differ.</strong> Chicago covers Oct 2–15 and only jobs with a reported cost above $50K. New York covers
+              <strong className="text-ink">The two city samples differ.</strong> Chicago covers Oct 2–15 and only jobs with a reported cost above $50K. New York covers
               one day, Oct 15, and leaves out demolition, fencing and scaffolding. Compare patterns within a city, not totals between them.
             </li>
-            <li>• Reported job costs are self-declared by applicants and are often estimates.</li>
-            <li>• Keyword matching is simple and can miss or misread context.</li>
-            <li>• Company names are shown exactly as filed; no contact details are inferred, scraped or enriched.</li>
-            <li>• Recency is measured against the newest record in the snapshot ({fmtDate(referenceDate)}), so scores stay stable over time.</li>
+            <li>Reported job costs are self-declared by applicants and are often estimates.</li>
+            <li>Keyword matching is simple and can miss or misread context.</li>
+            <li>Company names are shown exactly as filed; no contact details are inferred, scraped or enriched.</li>
+            <li>Recency is measured against the newest record in the snapshot ({fmtDate(referenceDate)}), so scores stay stable over time.</li>
           </ul>
         </section>
       </div>
 
       <section className="card mt-4 p-6">
-        <h2 className="font-semibold">Opportunity score — 0 to 100</h2>
+        <h2 className="font-semibold">Opportunity score, 0 to 100</h2>
         <p className="mt-1 text-sm text-ink-3">
           Four additive factors. Tiers: <strong className="text-ink">High ≥ 60</strong> · Medium 35–59 · Low &lt; 35. Source: <code className="font-mono text-xs">src/lib/scoring.ts</code>
         </p>
@@ -81,7 +81,7 @@ export default function Method() {
               {Object.entries(CATEGORY_WEIGHTS).map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-3 rounded-md px-2 py-1 text-xs odd:bg-panel-2">
                   <span className="text-ink-2">{k}</span>
-                  <span className="font-mono">{v}</span>
+                  <span className="font-medium tabular-nums">{v}</span>
                 </div>
               ))}
             </div>
@@ -119,7 +119,7 @@ function Rule({ title, max, children }: { title: string; max: number; children: 
     <div className="min-w-0 rounded-xl border border-line p-4">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-semibold">{title}</h3>
-        <span className="rounded-full bg-accent/10 px-2 py-0.5 font-mono text-xs text-accent">0–{max}</span>
+        <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">0–{max}</span>
       </div>
       {children}
     </div>
